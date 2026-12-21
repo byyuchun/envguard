@@ -31,6 +31,7 @@ envguard validate --config envguard.json
 {
   "variables": {
     "DATABASE_URL": {"required": true},
+    "API_TOKEN": {"required": true, "minLength": 16},
     "PORT": {"required": true, "type": "integer"},
     "ENVIRONMENT": {"required": true, "pattern": "^(dev|staging|prod)$"},
     "ENABLE_METRICS": {"type": "boolean"},
@@ -48,7 +49,9 @@ Use `enum` alone for fixed string choices or together with `integer` for numeric
 choices. Empty and duplicate enum entries are rejected when the contract is decoded.
 `pattern` uses Go's RE2 regexp syntax and is unanchored by default; use `^` and `$`
 for whole-string matching. Invalid expressions are contract errors, while a value
-that does not match produces a validation violation.
+that does not match produces a validation violation. `minLength` and `maxLength`
+are inclusive and count Unicode code points rather than bytes. Negative or
+contradictory bounds are rejected as invalid contracts.
 
 Use the package in tests or custom startup checks:
 
