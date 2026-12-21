@@ -1,0 +1,13 @@
+{
+  "variables": {
+    "DATABASE_URL": {
+      "required": true
+    },
+    "API_TOKEN": {
+      "required": true
+    },
+    "LOG_LEVEL": {
+      "required": false
+    }
+  }
+}
