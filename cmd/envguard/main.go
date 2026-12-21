@@ -10,7 +10,12 @@ import (
 )
 
 func run(args []string, stdout, stderr io.Writer) int {
-	flags := flag.NewFlagSet("envguard", flag.ContinueOnError)
+	if len(args) == 0 || args[0] != "check" {
+		fmt.Fprintln(stderr, "Usage: envguard check NAME [NAME ...]")
+		return 2
+	}
+	args = args[1:]
+	flags := flag.NewFlagSet("envguard check", flag.ContinueOnError)
 	flags.SetOutput(stderr)
 	flags.Usage = func() {
 		fmt.Fprintln(stderr, "Usage: envguard check NAME [NAME ...]")
