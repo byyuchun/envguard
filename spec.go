@@ -19,6 +19,8 @@ type Rule struct {
 	Pattern   string   `json:"pattern,omitempty"`
 	MinLength *int     `json:"minLength,omitempty"`
 	MaxLength *int     `json:"maxLength,omitempty"`
+	Minimum   *int64   `json:"minimum,omitempty"`
+	Maximum   *int64   `json:"maximum,omitempty"`
 }
 
 // Spec is a declarative environment validation contract.
@@ -72,7 +74,10 @@ func (r Rule) validateDefinition() error {
 	if err := validatePatternDefinition(r.Pattern); err != nil {
 		return err
 	}
-	return validateLengthDefinition(r.MinLength, r.MaxLength)
+	if err := validateLengthDefinition(r.MinLength, r.MaxLength); err != nil {
+		return err
+	}
+	return validateNumericDefinition(r)
 }
 
 func validatePatternDefinition(pattern string) error {
@@ -133,8 +138,12 @@ func Validate(spec Spec, lookup Lookup) []Violation {
 func validateValue(rule Rule, value string) string {
 	switch rule.Type {
 	case "integer":
-		if _, err := strconv.ParseInt(value, 10, 64); err != nil {
+		number, err := strconv.ParseInt(value, 10, 64)
+		if err != nil {
 			return "must be a base-10 signed 64-bit integer"
+		}
+		if message := validateNumericRange(rule, number); message != "" {
+			return message
 		}
 	case "boolean":
 		if value != "true" && value != "false" && value != "1" && value != "0" {
