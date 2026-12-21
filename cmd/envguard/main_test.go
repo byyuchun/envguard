@@ -146,6 +146,17 @@ func TestRunValidateReportsDurationRange(t *testing.T) {
 	}
 }
 
+func TestRunValidateRejectsDuplicateVariableName(t *testing.T) {
+	path := writeContract(t, `{"variables":{"TOKEN":{"required":true},"TOKEN":{"required":false}}}`)
+	var stdout, stderr bytes.Buffer
+	if code := run([]string{"validate", "--config", path}, &stdout, &stderr); code != 2 {
+		t.Fatalf("exit code = %d, want 2", code)
+	}
+	if !strings.Contains(stderr.String(), "duplicate JSON object key") {
+		t.Fatalf("stderr = %q, want duplicate-key diagnostic", stderr.String())
+	}
+}
+
 func writeContract(t *testing.T, contents string) string {
 	t.Helper()
 	path := filepath.Join(t.TempDir(), "envguard.json")
