@@ -45,12 +45,30 @@ func TestRunValidateContract(t *testing.T) {
 }
 
 func TestRunValidateRejectsMalformedContract(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "envguard.json")
-	if err := os.WriteFile(path, []byte(`{"variables":`), 0o600); err != nil {
-		t.Fatal(err)
-	}
+	path := writeContract(t, `{"variables":`)
 	var stdout, stderr bytes.Buffer
 	if code := run([]string{"validate", "--config", path}, &stdout, &stderr); code != 2 {
 		t.Fatalf("exit code = %d, want 2", code)
 	}
+}
+
+func TestRunValidateReportsInvalidBoolean(t *testing.T) {
+	t.Setenv("ENVGUARD_TEST_FLAG", "yes")
+	path := writeContract(t, `{"variables":{"ENVGUARD_TEST_FLAG":{"type":"boolean"}}}`)
+	var stdout, stderr bytes.Buffer
+	if code := run([]string{"validate", "--config", path}, &stdout, &stderr); code != 1 {
+		t.Fatalf("exit code = %d, want 1", code)
+	}
+	if !strings.Contains(stderr.String(), "true, false, 1, or 0") {
+		t.Fatalf("stderr = %q, want boolean diagnostic", stderr.String())
+	}
+}
+
+func writeContract(t *testing.T, contents string) string {
+	t.Helper()
+	path := filepath.Join(t.TempDir(), "envguard.json")
+	if err := os.WriteFile(path, []byte(contents), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	return path
 }
