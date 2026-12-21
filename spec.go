@@ -47,7 +47,7 @@ func DecodeSpec(r io.Reader) (Spec, error) {
 
 func (r Rule) validateDefinition() error {
 	switch r.Type {
-	case "", "integer":
+	case "", "integer", "boolean":
 		return nil
 	default:
 		return fmt.Errorf("unsupported type %q", r.Type)
@@ -104,6 +104,10 @@ func validateValue(rule Rule, value string) string {
 	case "integer":
 		if _, err := strconv.ParseInt(value, 10, 64); err != nil {
 			return "must be a base-10 signed 64-bit integer"
+		}
+	case "boolean":
+		if value != "true" && value != "false" && value != "1" && value != "0" {
+			return "must be one of true, false, 1, or 0"
 		}
 	}
 	return ""
