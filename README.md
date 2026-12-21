@@ -21,6 +21,24 @@ Missing and empty variables produce separate messages, and the exit status is `1
 Invalid command usage exits `2`; successful validation exits `0`. Duplicate names are
 checked once and reported in sorted order.
 
+Use a JSON contract when the set of variables belongs with the application:
+
+```sh
+envguard validate --config envguard.json
+```
+
+```json
+{
+  "variables": {
+    "DATABASE_URL": {"required": true},
+    "LOG_LEVEL": {"required": false}
+  }
+}
+```
+
+Contract decoding rejects unknown fields, trailing JSON, empty names, and contracts
+without variables. Optional variables are ignored when unset.
+
 Use the package in tests or custom startup checks:
 
 ```go
