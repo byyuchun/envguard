@@ -14,7 +14,8 @@
       "type": "boolean"
     },
     "LOG_LEVEL": {
-      "required": false
+      "required": false,
+      "enum": ["debug", "info", "warn", "error"]
     }
   }
 }
