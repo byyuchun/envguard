@@ -41,8 +41,8 @@ envguard validate --config envguard.json
 }
 ```
 
-Contract decoding rejects unknown fields, trailing JSON, empty names, and contracts
-without variables. Optional variables are ignored when unset or empty. The `integer`
+Contract decoding rejects unknown fields, duplicate JSON object keys, trailing JSON,
+empty names, and contracts without variables. Optional variables are ignored when unset or empty. The `integer`
 type accepts base-10 signed 64-bit integers and rejects fractions, hexadecimal
 values, surrounding whitespace, and overflow. Boolean values must be exactly
 `true`, `false`, `1`, or `0`; variants such as `yes`, `on`, and `TRUE` are rejected.
