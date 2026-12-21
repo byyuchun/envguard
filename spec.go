@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"regexp"
 	"slices"
 	"sort"
 	"strconv"
@@ -15,6 +16,7 @@ type Rule struct {
 	Required bool     `json:"required"`
 	Type     string   `json:"type,omitempty"`
 	Enum     []string `json:"enum,omitempty"`
+	Pattern  string   `json:"pattern,omitempty"`
 }
 
 // Spec is a declarative environment validation contract.
@@ -54,7 +56,7 @@ func (r Rule) validateDefinition() error {
 		return fmt.Errorf("unsupported type %q", r.Type)
 	}
 	if len(r.Enum) == 0 {
-		return nil
+		return validatePatternDefinition(r.Pattern)
 	}
 	seen := make(map[string]struct{}, len(r.Enum))
 	for _, allowed := range r.Enum {
@@ -65,6 +67,16 @@ func (r Rule) validateDefinition() error {
 			return fmt.Errorf("enum contains duplicate value %q", allowed)
 		}
 		seen[allowed] = struct{}{}
+	}
+	return validatePatternDefinition(r.Pattern)
+}
+
+func validatePatternDefinition(pattern string) error {
+	if pattern == "" {
+		return nil
+	}
+	if _, err := regexp.Compile(pattern); err != nil {
+		return fmt.Errorf("invalid pattern: %w", err)
 	}
 	return nil
 }
@@ -127,6 +139,15 @@ func validateValue(rule Rule, value string) string {
 	}
 	if len(rule.Enum) > 0 && !slices.Contains(rule.Enum, value) {
 		return "must be one of " + strings.Join(rule.Enum, ", ")
+	}
+	if rule.Pattern != "" {
+		matched, err := regexp.MatchString(rule.Pattern, value)
+		if err != nil {
+			return "has an invalid pattern"
+		}
+		if !matched {
+			return fmt.Sprintf("must match pattern %q", rule.Pattern)
+		}
 	}
 	return ""
 }
