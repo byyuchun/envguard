@@ -10,6 +10,10 @@
       "required": true,
       "type": "integer"
     },
+    "ENVIRONMENT": {
+      "required": true,
+      "pattern": "^(dev|staging|prod)$"
+    },
     "ENABLE_METRICS": {
       "type": "boolean"
     },

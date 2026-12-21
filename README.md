@@ -32,6 +32,7 @@ envguard validate --config envguard.json
   "variables": {
     "DATABASE_URL": {"required": true},
     "PORT": {"required": true, "type": "integer"},
+    "ENVIRONMENT": {"required": true, "pattern": "^(dev|staging|prod)$"},
     "ENABLE_METRICS": {"type": "boolean"},
     "LOG_LEVEL": {"required": false, "enum": ["debug", "info", "warn", "error"]}
   }
@@ -45,6 +46,9 @@ values, surrounding whitespace, and overflow. Boolean values must be exactly
 `true`, `false`, `1`, or `0`; variants such as `yes`, `on`, and `TRUE` are rejected.
 Use `enum` alone for fixed string choices or together with `integer` for numeric
 choices. Empty and duplicate enum entries are rejected when the contract is decoded.
+`pattern` uses Go's RE2 regexp syntax and is unanchored by default; use `^` and `$`
+for whole-string matching. Invalid expressions are contract errors, while a value
+that does not match produces a validation violation.
 
 Use the package in tests or custom startup checks:
 
