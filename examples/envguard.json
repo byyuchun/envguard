@@ -10,6 +10,9 @@
       "required": true,
       "type": "integer"
     },
+    "ENABLE_METRICS": {
+      "type": "boolean"
+    },
     "LOG_LEVEL": {
       "required": false
     }
