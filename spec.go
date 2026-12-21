@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -11,8 +12,9 @@ import (
 
 // Rule describes the constraints for one environment variable.
 type Rule struct {
-	Required bool   `json:"required"`
-	Type     string `json:"type,omitempty"`
+	Required bool     `json:"required"`
+	Type     string   `json:"type,omitempty"`
+	Enum     []string `json:"enum,omitempty"`
 }
 
 // Spec is a declarative environment validation contract.
@@ -48,10 +50,23 @@ func DecodeSpec(r io.Reader) (Spec, error) {
 func (r Rule) validateDefinition() error {
 	switch r.Type {
 	case "", "integer", "boolean":
-		return nil
 	default:
 		return fmt.Errorf("unsupported type %q", r.Type)
 	}
+	if len(r.Enum) == 0 {
+		return nil
+	}
+	seen := make(map[string]struct{}, len(r.Enum))
+	for _, allowed := range r.Enum {
+		if allowed == "" {
+			return fmt.Errorf("enum values must not be empty")
+		}
+		if _, exists := seen[allowed]; exists {
+			return fmt.Errorf("enum contains duplicate value %q", allowed)
+		}
+		seen[allowed] = struct{}{}
+	}
+	return nil
 }
 
 func ensureJSONEnd(decoder *json.Decoder) error {
@@ -109,6 +124,9 @@ func validateValue(rule Rule, value string) string {
 		if value != "true" && value != "false" && value != "1" && value != "0" {
 			return "must be one of true, false, 1, or 0"
 		}
+	}
+	if len(rule.Enum) > 0 && !slices.Contains(rule.Enum, value) {
+		return "must be one of " + strings.Join(rule.Enum, ", ")
 	}
 	return ""
 }

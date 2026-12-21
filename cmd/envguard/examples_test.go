@@ -1,0 +1,20 @@
+package main
+
+import (
+	"bytes"
+	"testing"
+)
+
+func TestExampleContract(t *testing.T) {
+	t.Setenv("DATABASE_URL", "postgres://localhost/app")
+	t.Setenv("API_TOKEN", "test-token")
+	t.Setenv("PORT", "8080")
+	t.Setenv("ENABLE_METRICS", "true")
+	t.Setenv("LOG_LEVEL", "info")
+
+	var stdout, stderr bytes.Buffer
+	code := run([]string{"validate", "--config", "../../examples/envguard.json"}, &stdout, &stderr)
+	if code != 0 {
+		t.Fatalf("example contract failed with %d: %s", code, stderr.String())
+	}
+}
