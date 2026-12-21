@@ -1,0 +1,42 @@
+# envguard
+
+`envguard` checks deployment environment variables before an application starts.
+It is a small, dependency-free Go CLI with deterministic, human-readable errors.
+
+## Install
+
+```sh
+go install github.com/byyuchun/envguard/cmd/envguard@latest
+```
+
+## Usage
+
+Check that required variables are set and non-empty:
+
+```sh
+envguard check DATABASE_URL API_TOKEN
+```
+
+Missing and empty variables produce separate messages, and the exit status is `1`.
+Invalid command usage exits `2`; successful validation exits `0`. Duplicate names are
+checked once and reported in sorted order.
+
+Use the package in tests or custom startup checks:
+
+```go
+violations := envguard.ValidateRequired(
+    []string{"DATABASE_URL"},
+    os.LookupEnv,
+)
+```
+
+## Development
+
+```sh
+go test ./...
+go vet ./...
+go build ./cmd/envguard
+```
+
+Every pull request runs formatting, vet, race-enabled tests, and a build in GitHub
+Actions.
