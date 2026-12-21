@@ -157,6 +157,18 @@ func TestRunValidateRejectsDuplicateVariableName(t *testing.T) {
 	}
 }
 
+func TestRunValidateReportsInvalidCIDR(t *testing.T) {
+	t.Setenv("ENVGUARD_TEST_NETWORK", "10.0.0.1")
+	path := writeContract(t, `{"variables":{"ENVGUARD_TEST_NETWORK":{"type":"cidr"}}}`)
+	var stdout, stderr bytes.Buffer
+	if code := run([]string{"validate", "--config", path}, &stdout, &stderr); code != 1 {
+		t.Fatalf("exit code = %d, want 1", code)
+	}
+	if !strings.Contains(stderr.String(), "valid CIDR prefix") {
+		t.Fatalf("stderr = %q, want CIDR diagnostic", stderr.String())
+	}
+}
+
 func writeContract(t *testing.T, contents string) string {
 	t.Helper()
 	path := filepath.Join(t.TempDir(), "envguard.json")
