@@ -2,6 +2,8 @@ package main
 
 import (
 	"bytes"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -21,6 +23,34 @@ func TestRunMissingVariable(t *testing.T) {
 func TestRunRequiresNames(t *testing.T) {
 	var stdout, stderr bytes.Buffer
 	if code := run([]string{"check"}, &stdout, &stderr); code != 2 {
+		t.Fatalf("exit code = %d, want 2", code)
+	}
+}
+
+func TestRunValidateContract(t *testing.T) {
+	t.Setenv("ENVGUARD_TEST_TOKEN", "secret")
+	path := filepath.Join(t.TempDir(), "envguard.json")
+	contract := []byte(`{"variables":{"ENVGUARD_TEST_TOKEN":{"required":true}}}`)
+	if err := os.WriteFile(path, contract, 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	var stdout, stderr bytes.Buffer
+	if code := run([]string{"validate", "--config", path}, &stdout, &stderr); code != 0 {
+		t.Fatalf("exit code = %d, stderr = %q", code, stderr.String())
+	}
+	if !strings.Contains(stdout.String(), "1 contract variable") {
+		t.Fatalf("stdout = %q, want success summary", stdout.String())
+	}
+}
+
+func TestRunValidateRejectsMalformedContract(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "envguard.json")
+	if err := os.WriteFile(path, []byte(`{"variables":`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	var stdout, stderr bytes.Buffer
+	if code := run([]string{"validate", "--config", path}, &stdout, &stderr); code != 2 {
 		t.Fatalf("exit code = %d, want 2", code)
 	}
 }
