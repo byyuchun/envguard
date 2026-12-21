@@ -21,9 +21,14 @@ func (v Violation) Error() string {
 type Lookup func(name string) (string, bool)
 
 // ValidateRequired checks that every name has a non-empty value.
+func lookupEnvironment(name string) (string, bool) {
+	return os.LookupEnv(name)
+}
+
+// ValidateRequired checks that every name has a non-empty value.
 func ValidateRequired(names []string, lookup Lookup) []Violation {
 	if lookup == nil {
-		lookup = os.LookupEnv
+		lookup = lookupEnvironment
 	}
 	unique := make(map[string]struct{}, len(names))
 	for _, name := range names {
