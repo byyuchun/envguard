@@ -5,12 +5,14 @@ import (
 	"fmt"
 	"io"
 	"sort"
+	"strconv"
 	"strings"
 )
 
 // Rule describes the constraints for one environment variable.
 type Rule struct {
-	Required bool `json:"required"`
+	Required bool   `json:"required"`
+	Type     string `json:"type,omitempty"`
 }
 
 // Spec is a declarative environment validation contract.
@@ -32,12 +34,24 @@ func DecodeSpec(r io.Reader) (Spec, error) {
 	if len(spec.Variables) == 0 {
 		return Spec{}, fmt.Errorf("contract must define at least one variable")
 	}
-	for name := range spec.Variables {
+	for name, rule := range spec.Variables {
 		if strings.TrimSpace(name) == "" {
 			return Spec{}, fmt.Errorf("contract contains an empty variable name")
 		}
+		if err := rule.validateDefinition(); err != nil {
+			return Spec{}, fmt.Errorf("variable %q: %w", name, err)
+		}
 	}
 	return spec, nil
+}
+
+func (r Rule) validateDefinition() error {
+	switch r.Type {
+	case "", "integer":
+		return nil
+	default:
+		return fmt.Errorf("unsupported type %q", r.Type)
+	}
 }
 
 func ensureJSONEnd(decoder *json.Decoder) error {
@@ -72,9 +86,25 @@ func Validate(spec Spec, lookup Lookup) []Violation {
 			}
 			continue
 		}
-		if value == "" && rule.Required {
-			violations = append(violations, Violation{Name: name, Message: "must not be empty"})
+		if value == "" {
+			if rule.Required {
+				violations = append(violations, Violation{Name: name, Message: "must not be empty"})
+			}
+			continue
+		}
+		if message := validateValue(rule, value); message != "" {
+			violations = append(violations, Violation{Name: name, Message: message})
 		}
 	}
 	return violations
+}
+
+func validateValue(rule Rule, value string) string {
+	switch rule.Type {
+	case "integer":
+		if _, err := strconv.ParseInt(value, 10, 64); err != nil {
+			return "must be a base-10 signed 64-bit integer"
+		}
+	}
+	return ""
 }
