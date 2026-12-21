@@ -13,10 +13,12 @@ import (
 
 // Rule describes the constraints for one environment variable.
 type Rule struct {
-	Required bool     `json:"required"`
-	Type     string   `json:"type,omitempty"`
-	Enum     []string `json:"enum,omitempty"`
-	Pattern  string   `json:"pattern,omitempty"`
+	Required  bool     `json:"required"`
+	Type      string   `json:"type,omitempty"`
+	Enum      []string `json:"enum,omitempty"`
+	Pattern   string   `json:"pattern,omitempty"`
+	MinLength *int     `json:"minLength,omitempty"`
+	MaxLength *int     `json:"maxLength,omitempty"`
 }
 
 // Spec is a declarative environment validation contract.
@@ -55,20 +57,22 @@ func (r Rule) validateDefinition() error {
 	default:
 		return fmt.Errorf("unsupported type %q", r.Type)
 	}
-	if len(r.Enum) == 0 {
-		return validatePatternDefinition(r.Pattern)
-	}
-	seen := make(map[string]struct{}, len(r.Enum))
-	for _, allowed := range r.Enum {
-		if allowed == "" {
-			return fmt.Errorf("enum values must not be empty")
+	if len(r.Enum) > 0 {
+		seen := make(map[string]struct{}, len(r.Enum))
+		for _, allowed := range r.Enum {
+			if allowed == "" {
+				return fmt.Errorf("enum values must not be empty")
+			}
+			if _, exists := seen[allowed]; exists {
+				return fmt.Errorf("enum contains duplicate value %q", allowed)
+			}
+			seen[allowed] = struct{}{}
 		}
-		if _, exists := seen[allowed]; exists {
-			return fmt.Errorf("enum contains duplicate value %q", allowed)
-		}
-		seen[allowed] = struct{}{}
 	}
-	return validatePatternDefinition(r.Pattern)
+	if err := validatePatternDefinition(r.Pattern); err != nil {
+		return err
+	}
+	return validateLengthDefinition(r.MinLength, r.MaxLength)
 }
 
 func validatePatternDefinition(pattern string) error {
@@ -148,6 +152,9 @@ func validateValue(rule Rule, value string) string {
 		if !matched {
 			return fmt.Sprintf("must match pattern %q", rule.Pattern)
 		}
+	}
+	if message := validateLengthValue(rule, value); message != "" {
+		return message
 	}
 	return ""
 }

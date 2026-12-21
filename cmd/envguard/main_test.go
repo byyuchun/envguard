@@ -87,6 +87,26 @@ func TestRunValidateRejectsInvalidPatternDefinition(t *testing.T) {
 	}
 }
 
+func TestRunValidateReportsLengthViolation(t *testing.T) {
+	t.Setenv("ENVGUARD_TEST_TOKEN", "short")
+	path := writeContract(t, `{"variables":{"ENVGUARD_TEST_TOKEN":{"minLength":8}}}`)
+	var stdout, stderr bytes.Buffer
+	if code := run([]string{"validate", "--config", path}, &stdout, &stderr); code != 1 {
+		t.Fatalf("exit code = %d, want 1", code)
+	}
+	if !strings.Contains(stderr.String(), "at least 8") {
+		t.Fatalf("stderr = %q, want length diagnostic", stderr.String())
+	}
+}
+
+func TestRunValidateRejectsFractionalLength(t *testing.T) {
+	path := writeContract(t, `{"variables":{"TOKEN":{"minLength":1.5}}}`)
+	var stdout, stderr bytes.Buffer
+	if code := run([]string{"validate", "--config", path}, &stdout, &stderr); code != 2 {
+		t.Fatalf("exit code = %d, want 2", code)
+	}
+}
+
 func writeContract(t *testing.T, contents string) string {
 	t.Helper()
 	path := filepath.Join(t.TempDir(), "envguard.json")
