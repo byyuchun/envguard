@@ -30,7 +30,7 @@ envguard validate --config envguard.json
 ```json
 {
   "variables": {
-    "DATABASE_URL": {"required": true},
+    "DATABASE_URL": {"required": true, "type": "url", "schemes": ["postgres", "postgresql"]},
     "API_TOKEN": {"required": true, "minLength": 16},
     "PORT": {"required": true, "type": "integer", "minimum": 1, "maximum": 65535},
     "ENVIRONMENT": {"required": true, "pattern": "^(dev|staging|prod)$"},
@@ -53,7 +53,9 @@ that does not match produces a validation violation. `minLength` and `maxLength`
 are inclusive and count Unicode code points rather than bytes. Negative or
 contradictory bounds are rejected as invalid contracts. Integer rules also accept
 inclusive `minimum` and `maximum` bounds; ranges on non-integer types and reversed
-ranges are contract errors.
+ranges are contract errors. The `url` type requires an absolute URL with a host;
+optional lowercase `schemes` restrict the protocol. Validation messages never
+include the submitted URL, which may contain credentials.
 
 Use the package in tests or custom startup checks:
 
