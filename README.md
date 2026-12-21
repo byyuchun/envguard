@@ -32,7 +32,7 @@ envguard validate --config envguard.json
   "variables": {
     "DATABASE_URL": {"required": true},
     "API_TOKEN": {"required": true, "minLength": 16},
-    "PORT": {"required": true, "type": "integer"},
+    "PORT": {"required": true, "type": "integer", "minimum": 1, "maximum": 65535},
     "ENVIRONMENT": {"required": true, "pattern": "^(dev|staging|prod)$"},
     "ENABLE_METRICS": {"type": "boolean"},
     "LOG_LEVEL": {"required": false, "enum": ["debug", "info", "warn", "error"]}
@@ -51,7 +51,9 @@ choices. Empty and duplicate enum entries are rejected when the contract is deco
 for whole-string matching. Invalid expressions are contract errors, while a value
 that does not match produces a validation violation. `minLength` and `maxLength`
 are inclusive and count Unicode code points rather than bytes. Negative or
-contradictory bounds are rejected as invalid contracts.
+contradictory bounds are rejected as invalid contracts. Integer rules also accept
+inclusive `minimum` and `maximum` bounds; ranges on non-integer types and reversed
+ranges are contract errors.
 
 Use the package in tests or custom startup checks:
 

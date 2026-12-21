@@ -107,6 +107,18 @@ func TestRunValidateRejectsFractionalLength(t *testing.T) {
 	}
 }
 
+func TestRunValidateReportsNumericRange(t *testing.T) {
+	t.Setenv("ENVGUARD_TEST_WORKERS", "0")
+	path := writeContract(t, `{"variables":{"ENVGUARD_TEST_WORKERS":{"type":"integer","minimum":1}}}`)
+	var stdout, stderr bytes.Buffer
+	if code := run([]string{"validate", "--config", path}, &stdout, &stderr); code != 1 {
+		t.Fatalf("exit code = %d, want 1", code)
+	}
+	if !strings.Contains(stderr.String(), "must be at least 1") {
+		t.Fatalf("stderr = %q, want range diagnostic", stderr.String())
+	}
+}
+
 func writeContract(t *testing.T, contents string) string {
 	t.Helper()
 	path := filepath.Join(t.TempDir(), "envguard.json")
