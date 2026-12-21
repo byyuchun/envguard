@@ -1,7 +1,9 @@
 {
   "variables": {
     "DATABASE_URL": {
-      "required": true
+      "required": true,
+      "type": "url",
+      "schemes": ["postgres", "postgresql"]
     },
     "API_TOKEN": {
       "required": true,

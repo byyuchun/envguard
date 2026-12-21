@@ -21,6 +21,7 @@ type Rule struct {
 	MaxLength *int     `json:"maxLength,omitempty"`
 	Minimum   *int64   `json:"minimum,omitempty"`
 	Maximum   *int64   `json:"maximum,omitempty"`
+	Schemes   []string `json:"schemes,omitempty"`
 }
 
 // Spec is a declarative environment validation contract.
@@ -55,7 +56,7 @@ func DecodeSpec(r io.Reader) (Spec, error) {
 
 func (r Rule) validateDefinition() error {
 	switch r.Type {
-	case "", "integer", "boolean":
+	case "", "integer", "boolean", "url":
 	default:
 		return fmt.Errorf("unsupported type %q", r.Type)
 	}
@@ -77,7 +78,10 @@ func (r Rule) validateDefinition() error {
 	if err := validateLengthDefinition(r.MinLength, r.MaxLength); err != nil {
 		return err
 	}
-	return validateNumericDefinition(r)
+	if err := validateNumericDefinition(r); err != nil {
+		return err
+	}
+	return validateURLDefinition(r)
 }
 
 func validatePatternDefinition(pattern string) error {
@@ -148,6 +152,10 @@ func validateValue(rule Rule, value string) string {
 	case "boolean":
 		if value != "true" && value != "false" && value != "1" && value != "0" {
 			return "must be one of true, false, 1, or 0"
+		}
+	case "url":
+		if message := validateURLValue(rule, value); message != "" {
+			return message
 		}
 	}
 	if len(rule.Enum) > 0 && !slices.Contains(rule.Enum, value) {
