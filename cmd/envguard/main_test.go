@@ -119,6 +119,21 @@ func TestRunValidateReportsNumericRange(t *testing.T) {
 	}
 }
 
+func TestRunValidateReportsInvalidURL(t *testing.T) {
+	t.Setenv("ENVGUARD_TEST_SERVICE_URL", "localhost:8080")
+	path := writeContract(t, `{"variables":{"ENVGUARD_TEST_SERVICE_URL":{"type":"url","schemes":["https"]}}}`)
+	var stdout, stderr bytes.Buffer
+	if code := run([]string{"validate", "--config", path}, &stdout, &stderr); code != 1 {
+		t.Fatalf("exit code = %d, want 1", code)
+	}
+	if !strings.Contains(stderr.String(), "absolute URL") {
+		t.Fatalf("stderr = %q, want URL diagnostic", stderr.String())
+	}
+	if strings.Contains(stderr.String(), "localhost:8080") {
+		t.Fatalf("stderr leaked the invalid value: %q", stderr.String())
+	}
+}
+
 func writeContract(t *testing.T, contents string) string {
 	t.Helper()
 	path := filepath.Join(t.TempDir(), "envguard.json")
