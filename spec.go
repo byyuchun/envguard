@@ -13,15 +13,17 @@ import (
 
 // Rule describes the constraints for one environment variable.
 type Rule struct {
-	Required  bool     `json:"required"`
-	Type      string   `json:"type,omitempty"`
-	Enum      []string `json:"enum,omitempty"`
-	Pattern   string   `json:"pattern,omitempty"`
-	MinLength *int     `json:"minLength,omitempty"`
-	MaxLength *int     `json:"maxLength,omitempty"`
-	Minimum   *int64   `json:"minimum,omitempty"`
-	Maximum   *int64   `json:"maximum,omitempty"`
-	Schemes   []string `json:"schemes,omitempty"`
+	Required    bool     `json:"required"`
+	Type        string   `json:"type,omitempty"`
+	Enum        []string `json:"enum,omitempty"`
+	Pattern     string   `json:"pattern,omitempty"`
+	MinLength   *int     `json:"minLength,omitempty"`
+	MaxLength   *int     `json:"maxLength,omitempty"`
+	Minimum     *int64   `json:"minimum,omitempty"`
+	Maximum     *int64   `json:"maximum,omitempty"`
+	Schemes     []string `json:"schemes,omitempty"`
+	MinDuration string   `json:"minDuration,omitempty"`
+	MaxDuration string   `json:"maxDuration,omitempty"`
 }
 
 // Spec is a declarative environment validation contract.
@@ -56,7 +58,7 @@ func DecodeSpec(r io.Reader) (Spec, error) {
 
 func (r Rule) validateDefinition() error {
 	switch r.Type {
-	case "", "integer", "boolean", "url":
+	case "", "integer", "boolean", "url", "duration":
 	default:
 		return fmt.Errorf("unsupported type %q", r.Type)
 	}
@@ -81,7 +83,10 @@ func (r Rule) validateDefinition() error {
 	if err := validateNumericDefinition(r); err != nil {
 		return err
 	}
-	return validateURLDefinition(r)
+	if err := validateURLDefinition(r); err != nil {
+		return err
+	}
+	return validateDurationDefinition(r)
 }
 
 func validatePatternDefinition(pattern string) error {
@@ -155,6 +160,10 @@ func validateValue(rule Rule, value string) string {
 		}
 	case "url":
 		if message := validateURLValue(rule, value); message != "" {
+			return message
+		}
+	case "duration":
+		if message := validateDurationValue(rule, value); message != "" {
 			return message
 		}
 	}

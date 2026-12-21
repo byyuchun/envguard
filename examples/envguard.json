@@ -22,6 +22,11 @@
     "ENABLE_METRICS": {
       "type": "boolean"
     },
+    "REQUEST_TIMEOUT": {
+      "type": "duration",
+      "minDuration": "1s",
+      "maxDuration": "30s"
+    },
     "LOG_LEVEL": {
       "required": false,
       "enum": ["debug", "info", "warn", "error"]

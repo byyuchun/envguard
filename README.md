@@ -35,6 +35,7 @@ envguard validate --config envguard.json
     "PORT": {"required": true, "type": "integer", "minimum": 1, "maximum": 65535},
     "ENVIRONMENT": {"required": true, "pattern": "^(dev|staging|prod)$"},
     "ENABLE_METRICS": {"type": "boolean"},
+    "REQUEST_TIMEOUT": {"type": "duration", "minDuration": "1s", "maxDuration": "30s"},
     "LOG_LEVEL": {"required": false, "enum": ["debug", "info", "warn", "error"]}
   }
 }
@@ -55,7 +56,10 @@ contradictory bounds are rejected as invalid contracts. Integer rules also accep
 inclusive `minimum` and `maximum` bounds; ranges on non-integer types and reversed
 ranges are contract errors. The `url` type requires an absolute URL with a host;
 optional lowercase `schemes` restrict the protocol. Validation messages never
-include the submitted URL, which may contain credentials.
+include the submitted URL, which may contain credentials. Duration values use Go
+syntax (`30s`, `250ms`, `1m30s`) and may have inclusive `minDuration` and
+`maxDuration` bounds. Bounds are parsed as part of the contract, so typos fail
+before any value is checked.
 
 Use the package in tests or custom startup checks:
 
