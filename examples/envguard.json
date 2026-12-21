@@ -6,6 +6,10 @@
     "API_TOKEN": {
       "required": true
     },
+    "PORT": {
+      "required": true,
+      "type": "integer"
+    },
     "LOG_LEVEL": {
       "required": false
     }

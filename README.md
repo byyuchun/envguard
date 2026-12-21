@@ -31,13 +31,16 @@ envguard validate --config envguard.json
 {
   "variables": {
     "DATABASE_URL": {"required": true},
+    "PORT": {"required": true, "type": "integer"},
     "LOG_LEVEL": {"required": false}
   }
 }
 ```
 
 Contract decoding rejects unknown fields, trailing JSON, empty names, and contracts
-without variables. Optional variables are ignored when unset.
+without variables. Optional variables are ignored when unset or empty. The `integer`
+type accepts base-10 signed 64-bit integers and rejects fractions, hexadecimal
+values, surrounding whitespace, and overflow.
 
 Use the package in tests or custom startup checks:
 
