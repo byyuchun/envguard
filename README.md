@@ -36,6 +36,7 @@ envguard validate --config envguard.json
     "ENVIRONMENT": {"required": true, "pattern": "^(dev|staging|prod)$"},
     "ENABLE_METRICS": {"type": "boolean"},
     "REQUEST_TIMEOUT": {"type": "duration", "minDuration": "1s", "maxDuration": "30s"},
+    "BIND_ADDRESS": {"type": "ip"},
     "LOG_LEVEL": {"required": false, "enum": ["debug", "info", "warn", "error"]}
   }
 }
@@ -59,7 +60,9 @@ optional lowercase `schemes` restrict the protocol. Validation messages never
 include the submitted URL, which may contain credentials. Duration values use Go
 syntax (`30s`, `250ms`, `1m30s`) and may have inclusive `minDuration` and
 `maxDuration` bounds. Bounds are parsed as part of the contract, so typos fail
-before any value is checked.
+before any value is checked. `ip` accepts IPv4 and IPv6 addresses, including IPv6
+zones; `cidr` accepts IPv4 and IPv6 prefixes. A prefix may retain host bits, so
+`192.168.1.25/24` is valid.
 
 Use the package in tests or custom startup checks:
 
