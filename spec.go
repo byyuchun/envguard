@@ -1,6 +1,7 @@
 package envguard
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -33,8 +34,16 @@ type Spec struct {
 
 // DecodeSpec reads a JSON contract and rejects unknown fields.
 func DecodeSpec(r io.Reader) (Spec, error) {
+	data, err := io.ReadAll(r)
+	if err != nil {
+		return Spec{}, fmt.Errorf("read contract: %w", err)
+	}
+	if err := rejectDuplicateKeys(data); err != nil {
+		return Spec{}, fmt.Errorf("decode contract: %w", err)
+	}
+
 	var spec Spec
-	decoder := json.NewDecoder(r)
+	decoder := json.NewDecoder(bytes.NewReader(data))
 	decoder.DisallowUnknownFields()
 	if err := decoder.Decode(&spec); err != nil {
 		return Spec{}, fmt.Errorf("decode contract: %w", err)
