@@ -12,6 +12,7 @@ func TestExampleContract(t *testing.T) {
 	t.Setenv("ENVIRONMENT", "staging")
 	t.Setenv("ENABLE_METRICS", "true")
 	t.Setenv("REQUEST_TIMEOUT", "5s")
+	t.Setenv("BIND_ADDRESS", "127.0.0.1")
 	t.Setenv("LOG_LEVEL", "info")
 
 	var stdout, stderr bytes.Buffer

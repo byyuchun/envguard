@@ -27,6 +27,9 @@
       "minDuration": "1s",
       "maxDuration": "30s"
     },
+    "BIND_ADDRESS": {
+      "type": "ip"
+    },
     "LOG_LEVEL": {
       "required": false,
       "enum": ["debug", "info", "warn", "error"]

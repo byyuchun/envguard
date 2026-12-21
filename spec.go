@@ -67,7 +67,7 @@ func DecodeSpec(r io.Reader) (Spec, error) {
 
 func (r Rule) validateDefinition() error {
 	switch r.Type {
-	case "", "integer", "boolean", "url", "duration":
+	case "", "integer", "boolean", "url", "duration", "ip", "cidr":
 	default:
 		return fmt.Errorf("unsupported type %q", r.Type)
 	}
@@ -173,6 +173,14 @@ func validateValue(rule Rule, value string) string {
 		}
 	case "duration":
 		if message := validateDurationValue(rule, value); message != "" {
+			return message
+		}
+	case "ip":
+		if message := validateIPValue(value); message != "" {
+			return message
+		}
+	case "cidr":
+		if message := validateCIDRValue(value); message != "" {
 			return message
 		}
 	}
