@@ -134,6 +134,18 @@ func TestRunValidateReportsInvalidURL(t *testing.T) {
 	}
 }
 
+func TestRunValidateReportsDurationRange(t *testing.T) {
+	t.Setenv("ENVGUARD_TEST_TIMEOUT", "100ms")
+	path := writeContract(t, `{"variables":{"ENVGUARD_TEST_TIMEOUT":{"type":"duration","minDuration":"1s"}}}`)
+	var stdout, stderr bytes.Buffer
+	if code := run([]string{"validate", "--config", path}, &stdout, &stderr); code != 1 {
+		t.Fatalf("exit code = %d, want 1", code)
+	}
+	if !strings.Contains(stderr.String(), "at least 1s") {
+		t.Fatalf("stderr = %q, want duration range diagnostic", stderr.String())
+	}
+}
+
 func writeContract(t *testing.T, contents string) string {
 	t.Helper()
 	path := filepath.Join(t.TempDir(), "envguard.json")
